@@ -13,16 +13,6 @@ typedef struct madam {
     u32 msysbits, mctl, sltime;
     u32 regs[0x800];              /* the 8 KB of registers, as written */
 
-    /* the display list the VDLP reads at the start of every field */
-    u64 vdl_writes;
-
-    /* CEL engine */
-    u32 spr_status;
-    u64 cel_lists, cels;
-
-    /* matrix engine */
-    u32 math_status;
-
     /* the debug console the kernel prints to, a line at a time */
     char print[160];
     int print_len;

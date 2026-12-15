@@ -41,6 +41,7 @@ fi
 # the console clock held still, so that two runs see the same date
 export SEIDO_DATE="${SEIDO_DATE:-1998-06-15 12:00:00}"
 rm -rf "$out"
+mkdir -p "$(dirname "$out")"
 "$root/tools/sweep.sh" --bios "$bios" --out "$out" --list "$list" --minutes "$minutes" \
     --jobs "$jobs" "$folder" >"$out.log" 2>&1
 mv "$out.log" "$out/sweep.log"

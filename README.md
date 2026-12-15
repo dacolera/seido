@@ -13,23 +13,25 @@ quando elas ajudam no desempenho, como o Vulkan para mostrar a imagem.
 
 ## Estado atual
 
-Começo do projeto. A BIOS original (FZ-10) passa pelos próprios testes de
-memória e de VRAM, carrega o kernel Portfolio na DRAM, que sobe com as
-interrupções de vídeo e os timers do Clio e começa a conversar com o drive de
-CD pelo barramento de expansão. Ainda não há imagem nem som.
+A BIOS original (FZ-10) dá boot pelo disco: o kernel Portfolio sobe, confere
+o disco (dipir) e passa o controle ao jogo. Os 32 discos da suíte canário
+passam pela conferência e rodam o próprio código; a maioria já mostra
+aberturas, logotipos e menus.
 
 | Componente | Situação |
 |---|---|
-| ARM60 (ARMv3), interpretador | Conjunto de instruções completo nos modos de 32 bits, bancos de registradores, exceções, FIQ e IRQ, SWI, instrução indefinida |
+| ARM60 (ARMv3), interpretador | Conjunto de instruções completo nos modos de 32 bits, bancos de registradores, exceções, FIQ e IRQ, SWI, data abort, soft reset |
 | Disassembler ARM | Completo, usado pelo `--trace` e pelo `--dasm` |
-| Mapa de memória | DRAM e VRAM conforme a configuração do Madam (`msysbits`, com espelhamento, que a BIOS usa para medir a memória), ROM espelhada em 0 até a primeira escrita na porta de diagnóstico, NVRAM de 32 KB |
+| Mapa de memória | DRAM e VRAM conforme a configuração do Madam (`msysbits`, com espelhamento), ROM espelhada em 0 até a primeira escrita na porta de diagnóstico, NVRAM de 32 KB |
 | SPORT | Cópia de página pelo registrador serial com máscara e preenchimento de página (flash write) |
-| Clio | Interrupções (duas palavras, na linha FIQ), contagem de linhas e as duas interrupções de linha, 16 timers com recarga e cascata |
-| Madam | Registradores de sistema e configuração de memória; o resto só é registrado |
-| VDLP, CEL engine, matrix engine | Ainda não |
-| XBUS e drive de CD | Ainda não |
-| DSP (som) | Ainda não |
-| Imagens de disco | CHD v5 (descompressores LZMA, deflate e FLAC próprios), CUE/BIN e ISO, vindos do Saton |
+| Clio | Interrupções, contagem de linhas, 16 timers com recarga e cascata, barramento de expansão (seleção de unidade, poll, data abort para unidade ausente, travas do DIPIR) |
+| Drive de CD | Drive MEI no barramento de expansão: identificação, modos, TOC, informações do disco, sub-Q, leitura de setores por PIO e por DMA |
+| DSPP (som) | Conjunto de instruções completo, FIFOs de DMA de e para a memória, 44.100 amostras por segundo |
+| VDLP | Lista de vídeo, tabelas de cor, cor de fundo, framebuffer com pares de linhas |
+| CEL engine | Lista de CCBs, formatos empacotado e não empacotado de 1 a 16 bits, PLUT, projeção por quadrilátero de cada texel (escala, rotação, perspectiva), processador de pixels |
+| Matrix engine | Produtos 4x4 e 3x3 e projeção por N/z, com os resultados defasados de uma operação |
+| Player bus | Controle padrão |
+| Imagens de disco | CHD v5 (descompressores LZMA, deflate e FLAC próprios), CUE/BIN e ISO |
 | Janela, teclado, controles e som | Os mesmos do Saton: X11 pelo socket, Vulkan, controles pelo evdev, PulseAudio pelo socket |
 
 ## Uso
@@ -178,6 +180,9 @@ src/core/tdo.c          mapa de memória, ordem de execução, estados gravados
 src/core/madam.c        Madam
 src/core/clio.c         Clio: interrupções, timers, linhas de vídeo
 src/core/vdlp.c         processador da lista de vídeo e SPORT
+src/core/cel.c          CEL engine
+src/core/matrix.c       matrix engine
+src/core/dsp.c          DSPP (som) e seus canais de DMA
 src/core/cdrom.c        drive de CD no barramento de expansão
 src/core/disc.c         imagens de disco (CHD, CUE/BIN, ISO)
 src/core/chd.c          leitor de CHD

@@ -436,7 +436,7 @@ window_closed:
         printf(", %.0f%% of the console's speed", 100.0 * (double)a->total / secs / TDO_CPU_HZ);
     printf("\nClio irq0=%08X mask0=%08X irq1=%08X mask1=%08X; Madam VDL %08X, %llu CEL lists; CD %u commands\n",
            (unsigned)t->clio.irq0, (unsigned)t->clio.mask0, (unsigned)t->clio.irq1, (unsigned)t->clio.mask1,
-           (unsigned)t->madam.regs[0x580 >> 2], (unsigned long long)t->madam.cel_lists, (unsigned)t->cd.commands);
+           (unsigned)t->madam.regs[0x580 >> 2], (unsigned long long)t->cel.lists, (unsigned)t->cd.commands);
 
     if ((ppm || png) && (t->out_w <= 0 || t->out_h <= 0)) {
         fprintf(stderr, "no complete frame to save\n");

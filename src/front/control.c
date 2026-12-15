@@ -176,7 +176,7 @@ static void send_reply(control_t *c, tdo_t *t)
         (unsigned)(a->r[15]), (unsigned)a->r[14], (unsigned)a->cpsr, (unsigned long long)a->interrupts,
         (unsigned long long)a->illegal, (unsigned long long)a->swis, (unsigned)a->last_swi,
         (unsigned)t->clio.irq0, (unsigned)t->clio.mask0, (unsigned)t->clio.irq1, (unsigned)t->clio.mask1,
-        (unsigned)t->madam.regs[0x580 >> 2], (unsigned long long)t->madam.cel_lists, (unsigned long long)t->madam.cels,
+        (unsigned)t->madam.regs[0x580 >> 2], (unsigned long long)t->cel.lists, (unsigned long long)t->cel.cels,
         t->cd.drive_status, (unsigned)t->cd.commands, t->cd.last_command, (unsigned)t->cd.read_fad,
         (unsigned long long)t->unmapped_count, (unsigned)t->unmapped_last,
         (unsigned)(c->held | c->pressed), c->game[0] ? c->game : "null", c->out);

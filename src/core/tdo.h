@@ -8,6 +8,8 @@
 #include "cdrom.h"
 #include "dsp.h"
 #include "vdlp.h"
+#include "cel.h"
+#include "matrix.h"
 #include "disc.h"
 
 /* The 3DO Interactive Multiplayer (the Panasonic FZ-1 and FZ-10 and the
@@ -57,6 +59,8 @@ typedef struct tdo {
     cdrom_t cd;
     dsp_t dsp;
     vdlp_t vdlp;
+    cel_t cel;
+    matrix_t matrix;
 
     /* the display: the last whole frame, 0x00RRGGBB */
     u32 out[TDO_MAX_W * TDO_MAX_H];
