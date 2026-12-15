@@ -1,0 +1,104 @@
+#ifndef SEIDO_TDO_H
+#define SEIDO_TDO_H
+
+#include "types.h"
+#include "arm.h"
+#include "madam.h"
+#include "clio.h"
+#include "cdrom.h"
+#include "dsp.h"
+#include "vdlp.h"
+#include "disc.h"
+
+/* The 3DO Interactive Multiplayer (the Panasonic FZ-1 and FZ-10 and the
+ * machines made to the same design): an ARM60 at 12.5 MHz, 2 MB of DRAM,
+ * 1 MB of VRAM, the BIOS in 1 MB of ROM, 32 KB of NVRAM, Madam (memory
+ * controller, CEL engine, DMA, matrix engine, display list processor) and
+ * Clio (interrupts, timers, the DSP, the expansion bus with the CD drive).
+ *
+ * The ARM address space:
+ *   00000000  DRAM, 2 MB (the BIOS ROM shows here after reset, until the
+ *             first write to the diagnostic port)
+ *   00200000  VRAM, 1 MB
+ *   03000000  BIOS ROM, 1 MB
+ *   03100000  slow bus: 03140000 NVRAM, one byte every 4 addresses;
+ *             03180000 diagnostic port
+ *   03200000  VRAM serial port (SPORT): flash writes and page copies
+ *   03300000  Madam
+ *   03400000  Clio */
+
+#define TDO_DRAM_SIZE  0x200000
+#define TDO_VRAM_SIZE  0x100000
+#define TDO_ROM_SIZE   0x100000
+#define TDO_NVRAM_SIZE 0x8000
+
+#define TDO_CPU_HZ     12500000
+/* NTSC: 263 lines a field (262.5 on the console, two fields a frame) */
+#define TDO_LINES      263
+#define TDO_LINE_CYCLES 795
+
+#define TDO_MAX_W 640
+#define TDO_MAX_H 480
+
+typedef struct tdo {
+    arm_t cpu;
+
+    u8 *dram, *vram, *rom, *nvram;
+    bool rom_at_zero;
+    /* where Madam's memory configuration (msysbits) puts the two memories:
+     * DRAM from 0 to dram_end, VRAM from there to vram_end, each mirrored
+     * when the configuration asks for more than the console has */
+    u32 dram_end, vram_end;
+
+    u8 sport[2048];             /* the VRAM serial register */
+    u32 sport_color;            /* for flash writes */
+    madam_t madam;
+    clio_t  clio;
+    cdrom_t cd;
+    dsp_t dsp;
+    vdlp_t vdlp;
+
+    /* the display: the last whole frame, 0x00RRGGBB */
+    u32 out[TDO_MAX_W * TDO_MAX_H];
+    int out_w, out_h;
+    u64 frame;
+    int line;
+
+    u16 pad;                    /* the first controller, PAD_* bits, active low */
+
+    /* sound made during the last frame: 44.1 kHz, 16 bit stereo pairs */
+    s16 audio[2 * 1024];
+    int audio_len;
+
+    u64 unmapped_count;
+    u32 unmapped_last;
+    bool verbose;
+    bool trace;
+
+    u8 *map[1u << (32 - ARM_PAGE_BITS)];
+    u8 *wmap[1u << (32 - ARM_PAGE_BITS)];
+} tdo_t;
+
+/* rom is copied; it must be 1 MB (or less, the rest reads 0). */
+tdo_t *tdo_create(const u8 *rom, size_t rom_size, char *err, size_t errcap);
+void tdo_destroy(tdo_t *t);
+void tdo_reset(tdo_t *t);
+/* The disc goes in the drive (NULL: empty); the machine owns it then. */
+void tdo_soft_reset(tdo_t *t, bool clear_dipir);
+void tdo_insert_disc(tdo_t *t, disc_t *d);
+/* Runs until the next frame is complete. */
+void tdo_run_frame(tdo_t *t);
+
+u32  tdo_read(tdo_t *t, u32 addr, unsigned size);
+void tdo_write(tdo_t *t, u32 addr, u32 value, unsigned size);
+
+/* Madam's memory configuration changed. */
+void tdo_memory_config(tdo_t *t, u32 msysbits);
+
+/* Notes an access nobody answers (once a register, with --verbose). */
+void tdo_unmapped(tdo_t *t, const char *what, u32 addr, u32 value, bool write);
+
+bool tdo_state_save(tdo_t *t, const char *path, char *err, size_t errcap);
+bool tdo_state_load(tdo_t *t, const char *path, char *err, size_t errcap);
+
+#endif
