@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seido: lista de compatibilidade</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1d2330; --muted: #5f6878; --line: #e3e6ec; --head: #f4f6f9;
+    --ok: #1f7a3a; --ok-bg: #e3f4e8; --frz: #8a6100; --frz-bg: #fbf0d4;
+    --blk: #3d4452; --blk-bg: #e6e8ec; --bad: #a3262a; --bad-bg: #fbe3e3;
+    --cart: #4b3f9e; --cart-bg: #ebe8fb; --accent: #2f5fd0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171d; --fg: #e4e7ed; --muted: #9aa3b2; --line: #2a2f39; --head: #1b1f27;
+      --ok: #7fd69a; --ok-bg: #1d3526; --frz: #f0c766; --frz-bg: #3a3018;
+      --blk: #c3c8d2; --blk-bg: #2a2e36; --bad: #f19a9a; --bad-bg: #3d1f21;
+      --cart: #b9b0f5; --cart-bg: #2a2645; --accent: #7aa2ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 140px;
+          cursor: pointer; user-select: none; background: var(--bg); }
+  .card.on { outline: 2px solid var(--accent); }
+  .card .n { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .card .l { color: var(--muted); font-size: 13px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+  input, select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+                  border-radius: 8px; padding: 7px 10px; }
+  input { flex: 1; min-width: 220px; }
+  .count { color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { position: sticky; top: 0; background: var(--head); font-size: 13px; cursor: pointer; white-space: nowrap; }
+  td.r, td.b, td.v { white-space: nowrap; color: var(--muted); font-size: 13px; }
+  td.n { color: var(--muted); font-size: 13px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .s0 { color: var(--ok); background: var(--ok-bg); }
+  .s1 { color: var(--frz); background: var(--frz-bg); }
+  .s2 { color: var(--blk); background: var(--blk-bg); }
+  .s3 { color: var(--bad); background: var(--bad-bg); }
+  .s4 { color: var(--cart); background: var(--cart-bg); }
+  details { margin: 0 0 18px; color: var(--muted); }
+  details p, details li { margin: 6px 0; }
+  a { color: var(--accent); }
+  footer { margin-top: 24px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Seido: lista de compatibilidade</h1>
+  <p class="sub"><strong>87</strong> de <strong>150</strong> jogos funcionam no teste automático (58,0%). Atualizado em 15/12/2026.</p>
+
+  <div class="cards" id="cards"></div>
+
+  <details>
+    <summary>Como o teste é feito</summary>
+    <p>Cada disco roda por 3 minutos de jogo, com a BIOS do Panasonic FZ-10. Depois de 10 segundos o teste aperta P (play) e A em intervalos fixos, para passar pelas telas de abertura e menus. A cada 30 segundos uma foto é guardada.</p>
+    <ul>
+      <li><strong>Funciona</strong>: a imagem continua mudando no fim do teste e nenhuma CPU deu erro. Não garante que o jogo inteiro esteja perfeito.</li>
+      <li><strong>Imagem parada</strong>: a imagem ficou igual por muito tempo e não reagiu nem a outros botões (setas, B e C). Um menu que reage a eles conta como Funciona.</li>
+      <li><strong>Tela preta</strong>: a imagem estava preta no fim do teste.</li>
+      <li><strong>Trava</strong>: o teste viu uma CPU executar instrução inválida ou ficar centenas de quadros sem interrupção, ou o travamento foi conferido à mão.</li>
+      <li><strong>Precisa de periférico</strong>: o jogo exige algo que o emulador ainda não tem, como a pistola de luz ou o mouse.</li>
+    </ul>
+    <p>A coluna Build diz em qual versão do emulador (número do pull request) o jogo foi testado por último. A lista completa também está em <a href="compat.tsv">compat.tsv</a>.</p>
+  </details>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar jogo..." autocomplete="off">
+    <select id="reg"><option value="">Todas as regiões</option><option>NTSC-J</option><option>NTSC-U</option><option>PAL</option></select>
+    <span class="count" id="count"></span>
+  </div>
+
+  <table>
+    <thead><tr>
+      <th data-k="g">Jogo</th><th data-k="r">Região</th><th data-k="s">Status</th>
+      <th data-k="b">BIOS</th><th data-k="n">Notas</th><th data-k="v">Build</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <footer>Seido, emulador de 3DO escrito do zero. Código em <a href="https://github.com/dacolera/seido">github.com/dacolera/seido</a>.</footer>
+</main>
+<script>
+const DATA = [{"g": "20th Century Video Almanac (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "No fim do teste estava num menu que espera outra escolha além de P e A.", "v": "#2"}, {"g": "3D Atlas (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "3DO Game Guru (USA, Europe)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Alone in the Dark (USA)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 123 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Alone in the Dark 2 (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Ballz - The Director's Cut (World) (En,Ja)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Battle Chess (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "BattleSport (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "BC Racers (USA, Europe)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Blade Force (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Burning Soldier (USA, Korea)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Bust-A-Move (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Cannon Fodder (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Captain Quazar (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Carrier - Fortress at Sea (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Casper (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Club 3DO - Station Invasion (USA)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 168 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Corpse Killer (USA)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 171 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Cowboy Casino (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Crash 'n Burn (USA, Korea)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Crime Patrol (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Crystal Dynamics Best Selection ~ Sample This! (USA, Japan)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "CyberDillo (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Cyberia (USA)", "r": "NTSC-U", "s": "Trava", "b": "FZ-10", "n": "O ARM60 ficou 600 quadros sem interrupção.", "v": "#2"}, {"g": "DeathKeep (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Decathlon (USA) (Unl)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Demolition Man (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Dennis Miller - That's News to Me (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Digital Dreamware (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "DinoPark Tycoon (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Doom (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Dragon's Lair (USA) (RE1)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Drug Wars (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Escape from Monster Manor (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "ESPN Baseball - Hitting (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "ESPN Let's Play Beach Volleyball with Karch Kiraly and Karolyn Kirby (USA)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 153 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Family Feud (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Fatty Bear's Birthday Surprise (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Fatty Bear's Funpack (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "FIFA International Soccer (USA, Korea)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Flashback - The Quest for Identity (USA) (En,Fr)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Flying Nightmares (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Foes of Ali (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Fun 'n Games (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Gex (USA, Europe)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Gridders (USA, Korea)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Guardian War (USA, Korea)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Hell - A Cyberpunk Thriller (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Horde, The (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Icebreaker (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Icebreaker II (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Immercenary - Combat in a Digital World (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Incredible Machine, The (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Interplay 3DO Buffet, The (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Iron Angel of the Apocalypse - Tetsujin (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Iron Angel of the Apocalypse - The Return (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Jammit (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "John Madden Football (USA) (Alt)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Johnny Bazookatone (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Jurassic Park Interactive (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Killing Time (USA) (RE1)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Kingdom - The Far Reaches (USA, Europe)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "No fim do teste estava num menu que espera outra escolha além de P e A.", "v": "#2"}, {"g": "Last Bounty Hunter, The (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Lemmings (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Let's Go Skiing (USA)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 153 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Let's Play Beach Volleyball (USA)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 153 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Life Stage, The - Virtual House (USA, Korea)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Lost Files of Sherlock Holmes, The (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Lucienne's Quest (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Mad Dog II - The Lost Gold (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Mad Dog McCree (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Mathemagics - An Interactive Learning Cube (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Mazer (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "MegaRace (USA, Europe) (En,Fr,De,Es,It)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 172 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Microcosm (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Myst (USA)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 41 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "NeuroDancer - Journey into the Neuronet! (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Novastorm (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Oceans Below (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "No fim do teste estava num menu que espera outra escolha além de P e A.", "v": "#2"}, {"g": "Off-World Interceptor (USA, Europe)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Olympic Soccer (USA) (En,Fr,De,Es,It)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Olympic Summer Games (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "OnSide Soccer (USA) (Unl)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Out of This World (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Panzer General (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "PaTaank (USA, Europe)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Pebble Beach Golf Links (USA, Canada) (Rev 1)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Perfect General, The (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "PGA Tour 96 (USA) (RE-1)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Phoenix 3 (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Plumbers Don't Wear Ties (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "PO'ed (USA, Europe)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Powerslide (USA) (Unl)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Primal Rage (USA, Europe)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Putt-Putt Goes to the Moon (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Putt-Putt Joins the Parade (USA) (Alt)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Putt-Putt's Fun Pack (USA, Korea)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Quarantine (USA, Japan) (En,Ja,Fr,De,Es) (RE3)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Real Pinball (USA)", "r": "NTSC-U", "s": "Trava", "b": "FZ-10", "n": "O ARM60 executou instrução indefinida em 00010DE4.", "v": "#2"}, {"g": "Return Fire (USA)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 86 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Return Fire - Maps O' Death (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Rise of the Robots (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Road & Track Presents - The Need for Speed (USA, Europe)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 171 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Road Rash (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Robinson's Requiem (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Samurai Shodown (USA, Europe)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "San Diego Zoo Presents... The Animals!, The (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Scramble Cobra (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Seal of the Pharaoh (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Sesame Street - Numbers (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Sewer Shark (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "SHADOW - War of Succession (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Shanghai - Triple-Threat (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Shelley Duvall's It's a Bird's Life (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "No fim do teste estava num menu que espera outra escolha além de P e A.", "v": "#2"}, {"g": "Shock Wave (USA) (RE2)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Shock Wave - Operation JumpGate (USA, Europe)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Sid Meier's C.P.U. Bach (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Slam 'n Jam '95 (USA, Europe)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Slayer (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Slopestyle - An Interactive Learning Cube (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Soccer Kid (USA)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 163 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Space Ace (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Space Hulk - Vengeance of the Blood Angels (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Space Pirates (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Star Control II (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Star Fighter (USA, Europe)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Star Wars - Rebel Assault (USA, Europe)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Starblade (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Stellar 7 - Draxon's Revenge (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Step Aerobics (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "No fim do teste estava num menu que espera outra escolha além de P e A.", "v": "#2"}, {"g": "Strahl (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Super Street Fighter II Turbo (USA) (RE2)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Super Wing Commander (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Syndicate (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "ToonTime ...in the Classroom (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Total Eclipse (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Trip'd (USA, Europe)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Twisted - The Game Show (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Virtuoso (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "VR Stalker (USA, Korea)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Waialae Country Club (USA, Canada)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Way of the Warrior (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Who Shot Johnny Rock (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Wicked 18 (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Wolfenstein 3D (USA)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}, {"g": "Woody Woodpecker and Friends - Volume One (USA) (RE-1)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Woody Woodpecker and Friends - Volume Three (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "Woody Woodpecker and Friends - Volume Two (USA)", "r": "NTSC-U", "s": "Funciona", "b": "FZ-10", "n": "", "v": "#2"}, {"g": "World Cup Golf - Hyatt Dorado Beach (USA, Europe)", "r": "NTSC-U", "s": "Imagem parada", "b": "FZ-10", "n": "Imagem igual por 104 s no fim do teste, sem reagir a nenhum botão.", "v": "#2"}, {"g": "Zhadnost - The People's Party (USA, Europe)", "r": "NTSC-U", "s": "Tela preta", "b": "FZ-10", "n": "Tela preta no fim do teste.", "v": "#2"}];
+const ORDER = ["Funciona", "Imagem parada", "Tela preta", "Trava", "Precisa de periférico"];
+let filt = "", sortK = "g", sortDir = 1;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cls = s => "s" + Math.max(0, ORDER.indexOf(s));
+
+function cards() {
+  const el = document.getElementById("cards");
+  const all = [["", "Todos", DATA.length]].concat(ORDER.map(s => [s, s, DATA.filter(r => r.s === s).length]));
+  el.innerHTML = all.map(([k, l, n]) =>
+    `<div class="card${k === filt ? " on" : ""}" data-s="${esc(k)}"><div class="n">${n}</div><div class="l">${esc(l)}</div></div>`).join("");
+  el.querySelectorAll(".card").forEach(c => c.onclick = () => { filt = c.dataset.s; cards(); draw(); });
+}
+
+function draw() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const reg = document.getElementById("reg").value;
+  let rows = DATA.filter(r => (!filt || r.s === filt) && (!reg || r.r === reg) &&
+                             (!q || r.g.toLowerCase().includes(q) || r.n.toLowerCase().includes(q)));
+  const key = r => sortK === "s" ? ORDER.indexOf(r.s) : (r[sortK] || "").toLowerCase();
+  rows.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0) * sortDir);
+  document.getElementById("rows").innerHTML = rows.map(r =>
+    `<tr><td>${esc(r.g)}</td><td class="r">${r.r}</td><td><span class="tag ${cls(r.s)}">${esc(r.s)}</span></td>` +
+    `<td class="b">${esc(r.b)}</td><td class="n">${esc(r.n)}</td><td class="v">${esc(r.v)}</td></tr>`).join("");
+  document.getElementById("count").textContent = rows.length + " de " + DATA.length + " jogos";
+}
+
+document.querySelectorAll("th").forEach(th => th.onclick = () => {
+  sortDir = sortK === th.dataset.k ? -sortDir : 1; sortK = th.dataset.k; draw();
+});
+document.getElementById("q").oninput = draw;
+document.getElementById("reg").onchange = draw;
+cards(); draw();
+</script>
+</body>
+</html>
