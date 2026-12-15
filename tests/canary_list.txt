@@ -1,0 +1,38 @@
+# Canary suite: 32 discs that together reach most of the 3DO hardware, one
+# disc per thread on a 32 thread machine. Run with tools/canary.sh; results
+# and frame hashes are kept in tests/canary_baseline.tsv.
+# Five discs of the original choice are not in the library and were
+# replaced by the closest ones it has (marked "instead of").
+# disc name (no folder, no extension)	what it exercises
+Road & Track Presents - The Need for Speed (USA, Europe)	CEL engine fixed point, matrix engine, engine sound
+Road Rash (USA)	long CCB lists (SPRSTRT), XBUS streaming, ARM and CEL in step
+Killing Time (USA) (RE1)	hybrid 3D, PIXC, DSP positional sound, transparent FMV sprites
+Star Fighter (USA, Europe)	dense 3D terrain, CEL fill budget, framebuffer swaps
+Crash 'n Burn (USA, Korea)	early 1993 Portfolio OS, 3D, PIXC particles
+PO'ed (USA, Europe)	matrix engine 6DOF rotation, CEL clipping
+Super Street Fighter II Turbo (USA) (RE2)	large 2D sprites, PBUS six buttons, PIXC shadows
+Samurai Shodown (USA, Europe)	CEL scaling (HDX, VDY), camera zoom
+Gex (USA, Europe)	multi layer 2D scrolling, Clio timers, music
+Guardian War (USA, Korea)	VDL 640x480 interlaced menus, 3D battle
+FIFA International Soccer (USA, Korea)	VDL CLUT changes per line, isometric view
+Return Fire (USA)	PIXC additive and average translucency, shadows, streamed music
+Alone in the Dark (USA)	SPORT depth masks, 3D over prerendered scenes
+Myst (USA)	VDL CLUTs, fades, CD latency
+Out of This World (USA)	uncoded CELs, flat polygons, fast clears by SPORT
+Wolfenstein 3D (USA)	raycasting with CEL columns, SPORT
+Super Wing Commander (USA)	heavy FMV streaming, 3D space combat (instead of Wing Commander III)
+Dragon's Lair (USA) (RE1)	timed interactive FMV, Clio timers, seeks (instead of D)
+Sewer Shark (USA)	fast XBUS seek and read between video streams (instead of Night Trap)
+Space Hulk - Vengeance of the Blood Angels (USA)	FMV briefing, first person 3D, DSP voices
+Microcosm (USA)	full screen streamed video with CEL overlays (instead of The Daedalus Encounter)
+Star Control II (USA)	SQXD and ADPCM in the DSP, 2D zoom
+Lucienne's Quest (USA)	complex DSP programs (reverb), NVRAM saves
+PaTaank (USA, Europe)	whole framebuffer rotated by a CEL every frame
+Immercenary - Combat in a Digital World (USA)	transparent FMV actors over 3D, Audio folio
+Total Eclipse (USA)	DSP mixing, fast 3D tunnels, high CEL fill rate
+Quarantine (USA, Japan) (En,Ja,Fr,De,Es) (RE3)	streamed music, 3D city
+Blade Force (USA)	DRAM and VRAM limits (2 MB + 1 MB), 3D flight
+Shock Wave (USA) (RE2)	terrain streaming, FMV briefing (instead of Shockwave: Invasion Earth 2097)
+Lost Files of Sherlock Holmes, The (USA)	dense text, CD audio, adventure (instead of Policenauts: no Japanese disc nor kanji ROM in the library)
+Virtuoso (USA)	many scaled sprites, 3D collision, layer priority
+Lemmings (USA)	direct pixel writes to VRAM, cursor response
