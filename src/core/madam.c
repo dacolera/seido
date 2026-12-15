@@ -18,10 +18,14 @@ u32 madam_read(tdo_t *t, u32 off)
     case 0x008: return m->mctl;
     case 0x00C: return m->sltime;
     case 0x580: return m->regs[off >> 2];
+    case 0x028: return (m->regs[0x028 >> 2] & ~0x30u) | cel_status(t);
+    case 0x7F8: return m->regs[off >> 2];   /* matrix status: never busy */
     default: break;
     }
     if (off >= 0x400 && off < 0x540)
-        return dsp_fifo_read(t, off);       /* the DMA channels of the DSPP */
+        return dsp_fifo_read(t, off);
+    if ((off >= 0x110 && off < 0x200) || (off >= 0x5A0 && off < 0x5C0) || (off >= 0x600 && off < 0x800))
+        return m->regs[off >> 2];       /* the DMA channels of the DSPP */
     tdo_unmapped(t, "madam", 0x03300000 + off, 0, false);
     return off < sizeof m->regs ? m->regs[off >> 2] : 0;
 }
@@ -29,6 +33,11 @@ u32 madam_read(tdo_t *t, u32 off)
 void madam_write(tdo_t *t, u32 off, u32 v)
 {
     madam_t *m = &t->madam;
+    /* CEL engine setup, PLUT, matrix operands: kept as written */
+    if ((off >= 0x110 && off < 0x200) || (off >= 0x5A0 && off < 0x5C0) || (off >= 0x600 && off < 0x7FC)) {
+        m->regs[off >> 2] = v;
+        return;
+    }
     if (off >= 0x400 && off < 0x540) {
         dsp_fifo_write(t, off, v);
         if (off >= 0x4D0 && off < 0x500)
@@ -60,6 +69,14 @@ void madam_write(tdo_t *t, u32 off, u32 v)
     case 0x008: m->mctl = v; return;
     case 0x00C: m->sltime = v; return;
     case 0x580: m->regs[off >> 2] = v; return;     /* where the display list starts */
+    case 0x100: case 0x104: case 0x108: case 0x10C:
+        cel_control(t, off);
+        return;
+    case 0x7FC:
+        if (!t->matrix.ops && t->verbose)
+            hal_log("madam: first matrix operation %u", (unsigned)v);
+        matrix_start(t, v);
+        return;
     default: break;
     }
     tdo_unmapped(t, "madam", 0x03300000 + off, v, true);

@@ -90,6 +90,8 @@ void tdo_reset(tdo_t *t)
     madam_reset(&t->madam);
     clio_reset(&t->clio);
     dsp_reset(&t->dsp);
+    cel_reset(&t->cel);
+    matrix_reset(&t->matrix);
     cdrom_reset(&t->cd, t->cd.disc != NULL);
     t->frame = 0;
     t->line = 0;
@@ -111,6 +113,7 @@ void tdo_soft_reset(tdo_t *t, bool clear_dipir)
     build_map(t);
     clio_soft_reset(t, clear_dipir);
     t->dsp.running = false;             /* the engines stop */
+    t->cel.running = t->cel.paused = false;
     t->dsp.want_irq = false;
     t->cpu.soft_reset = true;
 }
