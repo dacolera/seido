@@ -343,6 +343,7 @@ int main(int argc, char **argv)
     }
 
     u64 stall_since = 0, late_frames = 0;
+    unsigned underruns_seen = 0;
     u32 stall_hash = 0;
     u16 script_pad = 0xFFFF;
     clock_t t0 = clock();
@@ -436,8 +437,22 @@ int main(int argc, char **argv)
         }
         if (win && (!ctl || control_realtime(ctl))) {
             /* NTSC fields: 59.94 a second */
-            if (hal_video_wait_frame(win, 16683350L) > 1000000)
+            int64_t late = hal_video_wait_frame(win, 16683350L);
+            if (late > 1000000)
                 late_frames++;
+            /* a hitch the player can feel: say when, by how much, and
+             * whether the sound ran dry, so that it can be told apart
+             * from a pause of the game itself */
+            unsigned dry = hal_audio_underruns(audio);
+            if (late > 50000000 || dry != underruns_seen) {
+                time_t now = time(NULL);
+                char hm[16];
+                strftime(hm, sizeof hm, "%H:%M:%S", localtime(&now));
+                fprintf(stderr, "pace: %s frame %llu late by %lld ms, sound ran dry %u times\n",
+                        hm, (unsigned long long)t->frame, (long long)(late / 1000000),
+                        dry - underruns_seen);
+                underruns_seen = dry;
+            }
         }
     }
     if (0) {
@@ -450,8 +465,9 @@ window_closed:
         !hal_file_save(nvram_path, t->nvram, TDO_NVRAM_SIZE))
         fprintf(stderr, "NVRAM: cannot write %s\n", nvram_path);
     if (win)
-        printf("pace: %llu of %llu frames late\n", (unsigned long long)late_frames,
-               (unsigned long long)t->frame);
+        printf("pace: %llu of %llu frames late, sound ran dry %u times\n",
+               (unsigned long long)late_frames, (unsigned long long)t->frame,
+               hal_audio_underruns(audio));
     hal_audio_close(audio);
     if (wav_file) {
         wav_header(wav_file, wav_frames);
