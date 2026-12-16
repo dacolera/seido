@@ -1,2 +1,4 @@
 # Notes for the compatibility page (tools/compat_page.py).
 # game<TAB>status checked by hand (empty keeps the sweep's)<TAB>note in Portuguese
+3D Atlas (USA)		Para numa asserção do próprio jogo porque não consegue abrir a NVRAM, que o emulador ainda não entrega formatada como um console de fábrica.
+Mad Dog McCree (USA)		O vídeo não chega ao frame buffer, que fica vazio; em investigação.
