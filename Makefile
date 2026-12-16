@@ -7,7 +7,7 @@ CFLAGS   += -std=c11 -Wall -Wextra -Wpedantic -Isrc/core -Isrc/hal -Isrc/front -
 PLATFORM ?= linux
 
 # The core: no operating system calls, only src/hal/hal.h.
-CORE := $(addprefix src/core/, arm.c arm_dasm.c tdo.c madam.c clio.c vdlp.c cdrom.c dsp.c cel.c matrix.c \
+CORE := $(addprefix src/core/, arm.c arm_dasm.c tdo.c madam.c clio.c vdlp.c nvram.c cdrom.c dsp.c cel.c matrix.c \
           inflate.c lzma.c flac.c chd.c disc.c)
 CORE_OBJ := $(CORE:%.c=build/%.o)
 

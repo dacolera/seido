@@ -86,6 +86,10 @@ typedef struct tdo {
 /* rom is copied; it must be 1 MB (or less, the rest reads 0). */
 tdo_t *tdo_create(const u8 *rom, size_t rom_size, char *err, size_t errcap);
 void tdo_destroy(tdo_t *t);
+/* the NVRAM as a console leaves the factory: an empty file system named
+ * nvram; valid tells whether NVRAM holds a volume label */
+void tdo_nvram_format(u8 *nvram);
+bool tdo_nvram_valid(const u8 *nvram);
 void tdo_reset(tdo_t *t);
 /* The disc goes in the drive (NULL: empty); the machine owns it then. */
 void tdo_soft_reset(tdo_t *t, bool clear_dipir);
