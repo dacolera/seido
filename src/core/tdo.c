@@ -311,45 +311,87 @@ void tdo_write(tdo_t *t, u32 addr, u32 v, unsigned size)
     tdo_unmapped(t, "unmapped", addr, v, true);
 }
 
+/* With a breakpoint set the ARM goes one instruction at a time; reaching
+ * it ends the call in the middle of the field, and the next call goes on
+ * from there (see tdo_break). */
+static bool run_cpu(tdo_t *t, int cycles, int *done)
+{
+    *done = cycles;
+    if (t->trace || t->brk.on) {
+        for (s64 left = cycles; left > 0;) {
+            u32 pc = t->cpu.r[15];
+            if (t->brk.on && pc == t->brk.pc && !t->brk.skip) {
+                t->brk.hit = true;
+                t->brk.skip = true;
+                *done = cycles - (int)left;
+                return true;
+            }
+            t->brk.skip = false;
+            if (t->trace) {
+                char text[128];
+                arm_dasm(pc, tdo_read(t, pc, 4), text, sizeof text);
+                hal_log("%08X: %08X  %s", (unsigned)pc, (unsigned)tdo_read(t, pc, 4), text);
+            }
+            t->watch.in_cpu = true;
+            int n = arm_step(&t->cpu);
+            t->watch.in_cpu = false;
+            t->cpu.total += (u64)n;
+            left -= n;
+        }
+        return false;
+    }
+    t->watch.in_cpu = true;
+    arm_run(&t->cpu, cycles);
+    t->watch.in_cpu = false;
+    return false;
+}
+
+void tdo_break(tdo_t *t, bool on, u32 pc)
+{
+    t->brk.on = on;
+    t->brk.pc = pc;
+    t->brk.hit = false;
+    t->brk.skip = false;
+}
+
 void tdo_run_frame(tdo_t *t)
 {
     /* two fields make a frame on the console; one field is drawn here per
      * call, which is what the games pace themselves by (VINT each field) */
-    for (int line = 0; line < TDO_LINES; line++) {
+    bool resume = t->brk.paused;
+    t->brk.paused = false;
+    t->brk.hit = false;
+    for (int line = resume ? t->line : 0; line < TDO_LINES; line++) {
         t->line = line;
         bool watch = t->watch.len != 0;
-        if (line == 0) {
-            madam_field(t);
-            if (watch) watch_check(t, WATCH_MADAM);
-        }
-        clio_line(t, line, (int)(t->frame & 1));
-        vdlp_line(t, line);
-        cdrom_tick(t);
-        if (watch) watch_check(t, WATCH_CD);
-        dsp_line(t);
-        if (watch) watch_check(t, WATCH_DSP);
         int slice = TDO_LINE_CYCLES;
-        while (slice > 0) {
-            int run = slice > 64 ? 64 : slice;
-            if (t->trace) {
-                /* one instruction at a time, each one printed */
-                for (s64 left = run; left > 0;) {
-                    char text[128];
-                    u32 pc = t->cpu.r[15], op = tdo_read(t, pc, 4);
-                    arm_dasm(pc, op, text, sizeof text);
-                    hal_log("%08X: %08X  %s", (unsigned)pc, (unsigned)op, text);
-                    int n = arm_step(&t->cpu);
-                    t->cpu.total += (u64)n;
-                    left -= n;
-                }
-            } else {
-                t->watch.in_cpu = true;
-                arm_run(&t->cpu, run);
-                t->watch.in_cpu = false;
+        if (resume) {
+            /* the line's machinery ran before the pause */
+            slice = t->brk.slice;
+            resume = false;
+        } else {
+            if (line == 0) {
+                madam_field(t);
+                if (watch) watch_check(t, WATCH_MADAM);
             }
+            clio_line(t, line, (int)(t->frame & 1));
+            vdlp_line(t, line);
+            cdrom_tick(t);
+            if (watch) watch_check(t, WATCH_CD);
+            dsp_line(t);
+            if (watch) watch_check(t, WATCH_DSP);
+        }
+        while (slice > 0) {
+            int run = slice > 64 ? 64 : slice, done;
+            bool hit = run_cpu(t, run, &done);
             if (watch) watch_check(t, WATCH_CPU_SIDE);
-            clio_tick(t, run);
-            slice -= run;
+            clio_tick(t, done);
+            slice -= done;
+            if (hit) {
+                t->brk.paused = true;
+                t->brk.slice = slice;
+                return;
+            }
         }
     }
     vdlp_frame_end(t);
@@ -411,6 +453,7 @@ bool tdo_state_load(tdo_t *t, const char *path, char *err, size_t errcap)
     t->cd.disc = disc;
     t->verbose = verbose; t->trace = trace; t->pad = pad;
     t->watch.len = 0;           /* a watch does not come back with a state */
+    t->brk.on = t->brk.paused = t->brk.hit = false;
     memcpy(t->dram, p, TDO_DRAM_SIZE); p += TDO_DRAM_SIZE;
     memcpy(t->vram, p, TDO_VRAM_SIZE); p += TDO_VRAM_SIZE;
     memcpy(t->nvram, p, TDO_NVRAM_SIZE);

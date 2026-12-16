@@ -287,6 +287,10 @@ static void advance(control_t *c, tdo_t *t)
                 out_add(c, "watching %08X, %u bytes", (unsigned)t->watch.addr, (unsigned)t->watch.len);
             else
                 out_add(c, "not watching");
+        } else if (!strcmp(cmd, "break") && k >= 2) {
+            bool off = !strcmp(a1, "off");
+            tdo_break(t, !off, off ? 0 : (u32)strtoul(a1, NULL, 16));
+            out_add(c, off ? "no breakpoint" : "breakpoint at %08X", (unsigned)t->brk.pc);
         } else if (!strcmp(cmd, "regs")) {
             const arm_t *r = &t->cpu;
             for (int i = 0; i < 16; i += 4)
@@ -372,6 +376,21 @@ static void watchdog(control_t *c, tdo_t *t)
 
 void control_frame(control_t *c, tdo_t *t)
 {
+    if (t->brk.hit) {
+        /* the frame stopped at the breakpoint: say where, end the step */
+        const arm_t *r = &t->cpu;
+        out_add(c, "break at %08X, frame %llu line %d", (unsigned)r->r[15], (unsigned long long)t->frame, t->line);
+        for (int i = 0; i < 16; i += 4)
+            out_add(c, "R%-2d=%08X R%-2d=%08X R%-2d=%08X R%-2d=%08X", i, (unsigned)r->r[i], i + 1,
+                    (unsigned)r->r[i + 1], i + 2, (unsigned)r->r[i + 2], i + 3, (unsigned)r->r[i + 3]);
+        t->brk.hit = false;
+        if (c->running) {
+            c->left = 0;
+            c->next = NULL;
+            send_reply(c, t);
+        }
+        return;
+    }
     bool had = c->anomaly[0] != 0;
     watchdog(c, t);
     if (!c->running)
@@ -388,7 +407,9 @@ void control_frame(control_t *c, tdo_t *t)
     if (t->watch.len && t->watch.nhits > c->watch_seen && c->left > 0) {
         /* a change to the watched memory ends the step */
         report_hits(c, t, c->watch_seen);
-        c->watch_seen = t->watch.nhits;
+        /* start over, so a long watch never runs out of room */
+        t->watch.nhits = 0;
+        c->watch_seen = 0;
         c->left = 0;
         c->next = NULL;
         send_reply(c, t);
