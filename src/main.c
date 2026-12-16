@@ -437,6 +437,8 @@ window_closed:
     printf("\nClio irq0=%08X mask0=%08X irq1=%08X mask1=%08X; Madam VDL %08X, %llu CEL lists; CD %u commands\n",
            (unsigned)t->clio.irq0, (unsigned)t->clio.mask0, (unsigned)t->clio.irq1, (unsigned)t->clio.mask1,
            (unsigned)t->madam.regs[0x580 >> 2], (unsigned long long)t->cel.lists, (unsigned)t->cd.commands);
+    fflush(stdout);
+    tdo_unmapped_report(t, 12);
 
     if ((ppm || png) && (t->out_w <= 0 || t->out_h <= 0)) {
         fprintf(stderr, "no complete frame to save\n");

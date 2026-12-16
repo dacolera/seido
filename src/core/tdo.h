@@ -101,6 +101,8 @@ void tdo_memory_config(tdo_t *t, u32 msysbits);
 
 /* Notes an access nobody answers (once a register, with --verbose). */
 void tdo_unmapped(tdo_t *t, const char *what, u32 addr, u32 value, bool write);
+/* with --verbose, logs the TOP addresses not emulated that were hit most */
+void tdo_unmapped_report(const tdo_t *t, int top);
 
 bool tdo_state_save(tdo_t *t, const char *path, char *err, size_t errcap);
 bool tdo_state_load(tdo_t *t, const char *path, char *err, size_t errcap);
