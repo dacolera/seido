@@ -101,6 +101,13 @@ typedef struct tdo {
         unsigned nhits;         /* hits since tdo_watch, may pass TDO_WATCH_HITS */
     } watch;
 
+    /* a breakpoint (see tdo_break); not kept in save states */
+    struct {
+        bool on, hit, skip, paused;
+        u32 pc;
+        int slice;              /* cycles of the line left at the pause */
+    } brk;
+
     u8 *map[1u << (32 - ARM_PAGE_BITS)];
     u8 *wmap[1u << (32 - ARM_PAGE_BITS)];
 } tdo_t;
@@ -111,6 +118,10 @@ typedef struct tdo {
  * that part of the machine has had its turn. len 0 stops watching. */
 void tdo_watch(tdo_t *t, u32 addr, u32 len);
 const char *tdo_watch_source(int source);
+/* A breakpoint: tdo_run_frame returns as soon as the ARM is about to run
+ * the instruction at pc, with brk.hit set and the frame unfinished; the
+ * next call goes on from there. */
+void tdo_break(tdo_t *t, bool on, u32 pc);
 
 /* rom is copied; it must be 1 MB (or less, the rest reads 0). */
 tdo_t *tdo_create(const u8 *rom, size_t rom_size, char *err, size_t errcap);
