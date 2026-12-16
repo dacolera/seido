@@ -22,7 +22,9 @@ void clio_update_irq(tdo_t *t)
         c->irq0 |= CLIO_INT_SECOND;
     else
         c->irq0 &= ~CLIO_INT_SECOND;
-    arm_set_fiq(&t->cpu, (c->irq0 & c->mask0) != 0);
+    /* the enable of the second word's summary (bit 31) is always on: no
+     * code sets it, and the system's dispatcher reads it back as set */
+    arm_set_fiq(&t->cpu, (c->irq0 & (c->mask0 | CLIO_INT_SECOND)) != 0);
 }
 
 void clio_raise(tdo_t *t, u32 bits0, u32 bits1)
@@ -204,7 +206,7 @@ u32 clio_read(tdo_t *t, u32 off)
         c->seed = c->seed * 1103515245u + 12345u;
         return c->seed >> 1;
     case 0x040: case 0x044: return c->irq0;
-    case 0x048: case 0x04C: return c->mask0;
+    case 0x048: case 0x04C: return c->mask0 | CLIO_INT_SECOND;
     case 0x050: case 0x054: return c->mode;
     case 0x060: case 0x064: return c->irq1;
     case 0x068: case 0x06C: return c->mask1;
