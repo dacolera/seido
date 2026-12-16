@@ -45,6 +45,7 @@ tdo_t *tdo_create(const u8 *rom, size_t rom_size, char *err, size_t errcap)
         return NULL;
     }
     memcpy(t->rom, rom, rom_size < TDO_ROM_SIZE ? rom_size : TDO_ROM_SIZE);
+    tdo_nvram_format(t->nvram);
     t->pad = 0xFFFF;
     tdo_reset(t);
     return t;

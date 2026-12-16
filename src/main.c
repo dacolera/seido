@@ -256,10 +256,15 @@ int main(int argc, char **argv)
         fprintf(stderr, "NVRAM: no data directory, saves are lost on exit\n");
     if (*nvram_path) {
         hal_file_t *f = hal_file_open(nvram_path, err, sizeof err);
-        if (f && hal_file_size(f) == TDO_NVRAM_SIZE && hal_file_read(f, 0, t->nvram, TDO_NVRAM_SIZE))
+        bool loaded = f && hal_file_size(f) == TDO_NVRAM_SIZE && hal_file_read(f, 0, t->nvram, TDO_NVRAM_SIZE);
+        if (loaded && tdo_nvram_valid(t->nvram)) {
             fprintf(stderr, "NVRAM: %s\n", nvram_path);
-        else
-            fprintf(stderr, "NVRAM: %s (new)\n", nvram_path);
+        } else {
+            /* a file the system never formatted (older versions of the
+             * emulator left it blank) starts over as a factory one */
+            tdo_nvram_format(t->nvram);
+            fprintf(stderr, "NVRAM: %s (%s)\n", nvram_path, loaded ? "not formatted, formatted now" : "new");
+        }
         if (f)
             hal_file_close(f);
         memcpy(nvram_saved, t->nvram, TDO_NVRAM_SIZE);
