@@ -26,7 +26,65 @@ static void build_map(tdo_t *t)
     if (t->rom_at_zero)
         for (u32 i = 0; i < TDO_ROM_SIZE / PAGE; i++)
             t->map[i] = t->rom + i * PAGE;
+    if (t->watch.len)
+        for (u32 a = t->watch.addr / PAGE; a <= (t->watch.addr + t->watch.len - 1) / PAGE; a++)
+            t->wmap[a] = NULL;
 }
+
+/* ---- watching memory -------------------------------------------------------- */
+
+static u8 *mem_byte(tdo_t *t, u32 addr)
+{
+    if (addr < t->dram_end)
+        return t->dram + (addr % TDO_DRAM_SIZE);
+    if (addr < t->vram_end)
+        return t->vram + ((addr - t->dram_end) % TDO_VRAM_SIZE);
+    return NULL;
+}
+
+const char *tdo_watch_source(int source)
+{
+    static const char *const names[] = { "cpu", "cpu side (DMA or CEL started by the CPU)", "madam",
+                                         "cd", "dsp", "other" };
+    return source >= 0 && source <= WATCH_OTHER ? names[source] : "?";
+}
+
+void tdo_watch(tdo_t *t, u32 addr, u32 len)
+{
+    if (len > TDO_WATCH_MAX)
+        len = TDO_WATCH_MAX;
+    if (!mem_byte(t, addr) || !mem_byte(t, addr + len - 1))
+        len = 0;
+    t->watch.addr = addr;
+    t->watch.len = len;
+    t->watch.nhits = 0;
+    for (u32 i = 0; i < len; i++)
+        t->watch.seen[i] = *mem_byte(t, addr + i);
+    build_map(t);
+}
+
+/* compares the watched bytes with the last look and notes the changes */
+static void watch_check(tdo_t *t, int source)
+{
+    for (u32 i = 0; i < t->watch.len; i++) {
+        u8 now = *mem_byte(t, t->watch.addr + i);
+        if (now == t->watch.seen[i])
+            continue;
+        if (t->watch.nhits < TDO_WATCH_HITS) {
+            tdo_watch_hit_t *h = &t->watch.hits[t->watch.nhits];
+            h->frame = t->frame;
+            h->line = t->line;
+            h->source = source;
+            h->pc = t->cpu.r[15] - 8;
+            h->addr = t->watch.addr + i;
+            h->old = t->watch.seen[i];
+            h->now = now;
+        }
+        t->watch.nhits++;
+        t->watch.seen[i] = now;
+    }
+}
+
 
 tdo_t *tdo_create(const u8 *rom, size_t rom_size, char *err, size_t errcap)
 {
@@ -221,6 +279,8 @@ void tdo_write(tdo_t *t, u32 addr, u32 v, unsigned size)
         u8 *p = addr < t->dram_end ? t->dram + (addr % TDO_DRAM_SIZE)
                                    : t->vram + ((addr - t->dram_end) % TDO_VRAM_SIZE);
         be_write(p, v, size);
+        if (t->watch.len && addr + size > t->watch.addr && addr < t->watch.addr + t->watch.len)
+            watch_check(t, t->watch.in_cpu ? WATCH_CPU : WATCH_OTHER);
         return;
     }
     if (addr >= 0x03140000 && addr < 0x03180000) {
@@ -257,12 +317,17 @@ void tdo_run_frame(tdo_t *t)
      * call, which is what the games pace themselves by (VINT each field) */
     for (int line = 0; line < TDO_LINES; line++) {
         t->line = line;
-        if (line == 0)
+        bool watch = t->watch.len != 0;
+        if (line == 0) {
             madam_field(t);
+            if (watch) watch_check(t, WATCH_MADAM);
+        }
         clio_line(t, line, (int)(t->frame & 1));
         vdlp_line(t, line);
         cdrom_tick(t);
+        if (watch) watch_check(t, WATCH_CD);
         dsp_line(t);
+        if (watch) watch_check(t, WATCH_DSP);
         int slice = TDO_LINE_CYCLES;
         while (slice > 0) {
             int run = slice > 64 ? 64 : slice;
@@ -278,8 +343,11 @@ void tdo_run_frame(tdo_t *t)
                     left -= n;
                 }
             } else {
+                t->watch.in_cpu = true;
                 arm_run(&t->cpu, run);
+                t->watch.in_cpu = false;
             }
+            if (watch) watch_check(t, WATCH_CPU_SIDE);
             clio_tick(t, run);
             slice -= run;
         }
@@ -342,6 +410,7 @@ bool tdo_state_load(tdo_t *t, const char *path, char *err, size_t errcap)
     t->dram = dram; t->vram = vram; t->rom = rom; t->nvram = nvram;
     t->cd.disc = disc;
     t->verbose = verbose; t->trace = trace; t->pad = pad;
+    t->watch.len = 0;           /* a watch does not come back with a state */
     memcpy(t->dram, p, TDO_DRAM_SIZE); p += TDO_DRAM_SIZE;
     memcpy(t->vram, p, TDO_VRAM_SIZE); p += TDO_VRAM_SIZE;
     memcpy(t->nvram, p, TDO_NVRAM_SIZE);

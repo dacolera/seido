@@ -47,6 +47,8 @@ static void usage(void)
         "  --control DIR  control mode: wait for commands at DIR/seido.sock (see --send);\n"
         "               step N, hold BUTTONS, press BUTTONS [N], shot [FILE], peek ADDR LEN,\n"
         "               poke ADDR VALUE [SIZE], save [FILE], load [FILE], speed real|max,\n"
+        "               watch ADDR [LEN] (a step stops when that memory changes and\n"
+        "               says who changed it), hits, regs,\n"
         "               status, quit\n",
         stderr);
 }

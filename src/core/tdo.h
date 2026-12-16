@@ -42,6 +42,18 @@
 #define TDO_MAX_W 640
 #define TDO_MAX_H 480
 
+#define TDO_WATCH_MAX 256
+#define TDO_WATCH_HITS 64
+enum { WATCH_CPU, WATCH_CPU_SIDE, WATCH_MADAM, WATCH_CD, WATCH_DSP, WATCH_OTHER };
+typedef struct {
+    u64 frame;
+    int line;
+    int source;                 /* WATCH_* */
+    u32 pc;                     /* the ARM's, when the CPU wrote */
+    u32 addr;                   /* the byte that changed */
+    u8 old, now;
+} tdo_watch_hit_t;
+
 typedef struct tdo {
     arm_t cpu;
 
@@ -79,9 +91,26 @@ typedef struct tdo {
     bool verbose;
     bool trace;
 
+    /* a watched stretch of DRAM or VRAM (see tdo_watch); not kept in save
+     * states */
+    struct {
+        u32 addr, len;          /* len 0: nothing watched */
+        bool in_cpu;            /* the ARM is running, writes are its own */
+        u8 seen[TDO_WATCH_MAX];
+        tdo_watch_hit_t hits[TDO_WATCH_HITS];
+        unsigned nhits;         /* hits since tdo_watch, may pass TDO_WATCH_HITS */
+    } watch;
+
     u8 *map[1u << (32 - ARM_PAGE_BITS)];
     u8 *wmap[1u << (32 - ARM_PAGE_BITS)];
 } tdo_t;
+
+/* Watching memory: every change to [addr, addr + len) is noted with who
+ * made it. The ARM's writes are caught as they happen, with their program
+ * counter; other changes (DMA, the CEL engine, the drive) are found when
+ * that part of the machine has had its turn. len 0 stops watching. */
+void tdo_watch(tdo_t *t, u32 addr, u32 len);
+const char *tdo_watch_source(int source);
 
 /* rom is copied; it must be 1 MB (or less, the rest reads 0). */
 tdo_t *tdo_create(const u8 *rom, size_t rom_size, char *err, size_t errcap);
