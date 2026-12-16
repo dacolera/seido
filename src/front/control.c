@@ -35,6 +35,7 @@ struct control {
     bool black;
     u64  irq_count, irq_frame;
     u64  illegal_seen;
+    unsigned watch_seen;        /* watch hits already reported */
 };
 
 static void out_add(control_t *c, const char *fmt, ...)
@@ -191,6 +192,19 @@ static void send_reply(control_t *c, tdo_t *t)
     c->pressed = 0;
 }
 
+/* lists the watch hits from FROM on, as "frame line source pc addr old>new" */
+static void report_hits(control_t *c, tdo_t *t, unsigned from)
+{
+    unsigned n = t->watch.nhits < TDO_WATCH_HITS ? t->watch.nhits : TDO_WATCH_HITS;
+    for (unsigned i = from; i < n; i++) {
+        const tdo_watch_hit_t *h = &t->watch.hits[i];
+        out_add(c, "frame %llu line %d %s pc %08X: %08X %02X>%02X", (unsigned long long)h->frame, h->line,
+                tdo_watch_source(h->source), (unsigned)h->pc, (unsigned)h->addr, h->old, h->now);
+    }
+    if (t->watch.nhits > n && from <= n)
+        out_add(c, "and %u more", t->watch.nhits - n);
+}
+
 /* Runs commands until one needs frames to go by, or the request ends. */
 static void advance(control_t *c, tdo_t *t)
 {
@@ -265,6 +279,22 @@ static void advance(control_t *c, tdo_t *t)
                 out_add(c, "%s: %s", cmd, err);
                 c->next = NULL;
             }
+        } else if (!strcmp(cmd, "watch") && k >= 2) {
+            u32 len = k >= 3 ? (u32)strtoul(a2, NULL, 0) : 4;
+            tdo_watch(t, (u32)strtoul(a1, NULL, 16), len);
+            c->watch_seen = 0;
+            if (t->watch.len)
+                out_add(c, "watching %08X, %u bytes", (unsigned)t->watch.addr, (unsigned)t->watch.len);
+            else
+                out_add(c, "not watching");
+        } else if (!strcmp(cmd, "regs")) {
+            const arm_t *r = &t->cpu;
+            for (int i = 0; i < 16; i += 4)
+                out_add(c, "R%-2d=%08X R%-2d=%08X R%-2d=%08X R%-2d=%08X", i, (unsigned)r->r[i], i + 1,
+                        (unsigned)r->r[i + 1], i + 2, (unsigned)r->r[i + 2], i + 3, (unsigned)r->r[i + 3]);
+            out_add(c, "CPSR=%08X", (unsigned)r->cpsr);
+        } else if (!strcmp(cmd, "hits")) {
+            report_hits(c, t, 0);
         } else if (!strcmp(cmd, "speed") && k >= 2) {
             c->realtime = strcmp(a1, "max") != 0;
         } else if (!strcmp(cmd, "status")) {
@@ -352,6 +382,15 @@ void control_frame(control_t *c, tdo_t *t)
         file_path(c, "anomaly.state", path, sizeof path);
         if (tdo_state_save(t, path, err, sizeof err))
             out_add(c, "saved %s", path);
+        send_reply(c, t);
+        return;
+    }
+    if (t->watch.len && t->watch.nhits > c->watch_seen && c->left > 0) {
+        /* a change to the watched memory ends the step */
+        report_hits(c, t, c->watch_seen);
+        c->watch_seen = t->watch.nhits;
+        c->left = 0;
+        c->next = NULL;
         send_reply(c, t);
         return;
     }
