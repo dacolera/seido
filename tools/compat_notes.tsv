@@ -1,3 +1,4 @@
 # Notes for the compatibility page (tools/compat_page.py).
 # game<TAB>status checked by hand (empty keeps the sweep's)<TAB>note in Portuguese
-Cyberia (USA)		O sistema do console para com "AllocMem error, bad node address": a lista de memória livre aparece corrompida; em investigação.
+Shock Wave - Operation JumpGate (USA, Europe)		Disco de expansão: pede um save do Shock Wave ou do Special Forces na NVRAM e para nessa tela, como num console com a NVRAM vazia.
+Return Fire - Maps O' Death (USA)		Disco de expansão: pede o disco do Return Fire original, e o emulador ainda não troca de disco com o jogo rodando.
