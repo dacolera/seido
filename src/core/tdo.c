@@ -126,25 +126,62 @@ void tdo_insert_disc(tdo_t *t, disc_t *d)
     cdrom_reset(&t->cd, d != NULL);
 }
 
+/* with --verbose, every address not emulated is logged the first time and
+ * counted, for tdo_unmapped_report */
+#define UNMAPPED_SLOTS 4096
+static struct {
+    u32 key;
+    const char *what;
+    u32 pc;
+    u64 count;
+} unmapped_seen[UNMAPPED_SLOTS];
+static int unmapped_nseen;
+
 void tdo_unmapped(tdo_t *t, const char *what, u32 addr, u32 value, bool write)
 {
     t->unmapped_count++;
     t->unmapped_last = addr;
     if (!t->verbose)
         return;
-    /* each address once */
-    static u32 seen[4096];
-    static int nseen;
-    for (int i = 0; i < nseen; i++)
-        if (seen[i] == (addr ^ (write ? 1u : 0)))
+    u32 key = addr ^ (write ? 1u : 0);
+    for (int i = 0; i < unmapped_nseen; i++)
+        if (unmapped_seen[i].key == key) {
+            unmapped_seen[i].count++;
             return;
-    if (nseen < 4096)
-        seen[nseen++] = addr ^ (write ? 1u : 0);
+        }
+    if (unmapped_nseen < UNMAPPED_SLOTS) {
+        int i = unmapped_nseen++;
+        unmapped_seen[i].key = key;
+        unmapped_seen[i].what = what;
+        unmapped_seen[i].pc = t->cpu.r[15] - 8;
+        unmapped_seen[i].count = 1;
+    }
     if (write)
         hal_log("%s: write %08X = %08X (pc %08X)", what, (unsigned)addr, (unsigned)value,
                 (unsigned)t->cpu.r[15] - 8);
     else
         hal_log("%s: read %08X (pc %08X)", what, (unsigned)addr, (unsigned)t->cpu.r[15] - 8);
+}
+
+void tdo_unmapped_report(const tdo_t *t, int top)
+{
+    if (!t->verbose || !unmapped_nseen)
+        return;
+    bool shown[UNMAPPED_SLOTS] = { false };
+    hal_log("most frequent accesses not emulated:");
+    for (int n = 0; n < top; n++) {
+        int best = -1;
+        for (int i = 0; i < unmapped_nseen; i++)
+            if (!shown[i] && (best < 0 || unmapped_seen[i].count > unmapped_seen[best].count))
+                best = i;
+        if (best < 0)
+            break;
+        shown[best] = true;
+        u32 key = unmapped_seen[best].key;
+        hal_log("  %10llu  %s %s %08X (first at pc %08X)", (unsigned long long)unmapped_seen[best].count,
+                unmapped_seen[best].what, (key & 1) ? "write" : "read", (unsigned)(key & ~1u),
+                (unsigned)unmapped_seen[best].pc);
+    }
 }
 
 u32 tdo_read(tdo_t *t, u32 addr, unsigned size)
