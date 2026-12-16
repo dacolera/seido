@@ -99,7 +99,7 @@ Putt-Putt's Fun Pack (USA, Korea)	NTSC-U	Funciona	FZ-10		#10
 Quarantine (USA, Japan) (En,Ja,Fr,De,Es) (RE3)	NTSC-U	Funciona	FZ-10		#10
 Real Pinball (USA)	NTSC-U	Funciona	FZ-10		#10
 Return Fire (USA)	NTSC-U	Funciona	FZ-10		#10
-Return Fire - Maps O' Death (USA)	NTSC-U	Imagem parada	FZ-10	Disco de expansão: pede o disco do Return Fire original, e o emulador ainda não troca de disco com o jogo rodando.	#10
+Return Fire - Maps O' Death (USA)	NTSC-U	Imagem parada	FZ-10	Disco de expansão: pede o disco do Return Fire original. Com os dois discos em --disc, F2 abre a bandeja e F2 de novo põe o próximo; o console reinicia e carrega o Return Fire, como no aparelho.	#10
 Rise of the Robots (USA)	NTSC-U	Funciona	FZ-10		#10
 Road & Track Presents - The Need for Speed (USA, Europe)	NTSC-U	Funciona	FZ-10		#10
 Road Rash (USA)	NTSC-U	Funciona	FZ-10		#10
@@ -114,7 +114,7 @@ SHADOW - War of Succession (USA)	NTSC-U	Funciona	FZ-10		#10
 Shanghai - Triple-Threat (USA)	NTSC-U	Funciona	FZ-10		#10
 Shelley Duvall's It's a Bird's Life (USA)	NTSC-U	Funciona	FZ-10	No fim do teste estava num menu que espera outra escolha além de P e A.	#10
 Shock Wave (USA) (RE2)	NTSC-U	Funciona	FZ-10		#10
-Shock Wave - Operation JumpGate (USA, Europe)	NTSC-U	Imagem parada	FZ-10	Disco de expansão: pede um save do Shock Wave ou do Special Forces na NVRAM e para nessa tela, como num console com a NVRAM vazia.	#10
+Shock Wave - Operation JumpGate (USA, Europe)	NTSC-U	Imagem parada	FZ-10	Disco de expansão: pede um save do Shock Wave ou do Special Forces na NVRAM, que o Shock Wave só grava depois de concluir uma missão. Na janela a NVRAM é a mesma para todos os jogos.	#10
 Sid Meier's C.P.U. Bach (USA)	NTSC-U	Funciona	FZ-10		#10
 Slam 'n Jam '95 (USA, Europe)	NTSC-U	Funciona	FZ-10		#10
 Slayer (USA)	NTSC-U	Funciona	FZ-10		#10
