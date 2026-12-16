@@ -291,6 +291,22 @@ static void advance(control_t *c, tdo_t *t)
             bool off = !strcmp(a1, "off");
             tdo_break(t, !off, off ? 0 : (u32)strtoul(a1, NULL, 16));
             out_add(c, off ? "no breakpoint" : "breakpoint at %08X", (unsigned)t->brk.pc);
+        } else if (!strcmp(cmd, "eject")) {
+            tdo_change_disc(t, NULL);
+            out_add(c, "tray open, no disc");
+        } else if (!strcmp(cmd, "disc") && k >= 2) {
+            /* the rest of the line is the path, spaces and all */
+            char *path = line + strspn(line, " \t") + 4;
+            path += strspn(path, " \t");
+            char err[256] = "";
+            disc_t *d = disc_open(path, err, sizeof err);
+            if (d) {
+                tdo_change_disc(t, d);
+                out_add(c, "disc %s", path);
+            } else {
+                out_add(c, "disc: %s: %s", path, err);
+                c->next = NULL;
+            }
         } else if (!strcmp(cmd, "regs")) {
             const arm_t *r = &t->cpu;
             for (int i = 0; i < 16; i += 4)

@@ -275,7 +275,13 @@ void clio_write(tdo_t *t, u32 off, u32 v)
     case 0x068: c->mask1 |= v; clio_update_irq(t); return;
     case 0x06C: c->mask1 &= ~v; clio_update_irq(t); return;
     case 0x080: c->hdelay = v; return;
-    case 0x084: c->adbio = v; return;
+    case 0x084:
+        /* bit 3 is the watchdog's reset output, bit 7 makes it an output:
+         * with both set the whole console resets */
+        c->adbio = v;
+        if ((v & 0x88) == 0x88)
+            t->reset_pending = true;
+        return;
     case 0x088: c->adbctl = v; return;
     case 0x200: c->timer_ctl |= v; return;
     case 0x204: c->timer_ctl &= ~(u64)v; return;

@@ -88,6 +88,7 @@ typedef struct tdo {
 
     u64 unmapped_count;
     u32 unmapped_last;
+    bool reset_pending;         /* the watchdog pulled the reset line */
     bool verbose;
     bool trace;
 
@@ -131,9 +132,16 @@ void tdo_destroy(tdo_t *t);
 void tdo_nvram_format(u8 *nvram);
 bool tdo_nvram_valid(const u8 *nvram);
 void tdo_reset(tdo_t *t);
+/* The reset line, as the watchdog output pulls it: everything starts over
+ * from the ROM like at power on, but memory keeps what it held and the
+ * frame count goes on. */
+void tdo_hard_reset(tdo_t *t);
 /* The disc goes in the drive (NULL: empty); the machine owns it then. */
 void tdo_soft_reset(tdo_t *t, bool clear_dipir);
 void tdo_insert_disc(tdo_t *t, disc_t *d);
+/* A disc goes in (or comes out, d NULL) while the machine runs: the drive
+ * reports the change as a player opening and closing the tray would. */
+void tdo_change_disc(tdo_t *t, disc_t *d);
 /* Runs until the next frame is complete. */
 void tdo_run_frame(tdo_t *t);
 

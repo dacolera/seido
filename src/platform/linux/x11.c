@@ -38,6 +38,7 @@ enum { ATOM_ATOM = 4, ATOM_STRING = 31, ATOM_WM_NAME = 39 };
 #define KEYSYM_RETURN 0xFF0D
 #define KEYSYM_ESCAPE 0xFF1B
 #define KEYSYM_BACKSPACE 0xFF08
+#define KEYSYM_F2     0xFFBF
 
 struct hal_video {
     int  fd;
@@ -56,6 +57,7 @@ struct hal_video {
     u32  pixmap, src_pic, dst_pic;
     int  pix_w, pix_h;
     u16  pad;               /* 3DO pad, active low */
+    u32  requests;          /* HAL_REQ_* not yet polled */
     bool quit;
     u8   in[4096];          /* bytes read ahead of the event parser */
     int  in_len;
@@ -141,6 +143,7 @@ static void set_button(hal_video_t *w, u32 keysym, bool down)
     case 'q':           bit = PAD_L; break;
     case 'w':           bit = PAD_R; break;
     case KEYSYM_ESCAPE: if (down) w->quit = true; return;
+    case KEYSYM_F2:     if (down) w->requests |= HAL_REQ_DISC; return;
     default:            return;
     }
     if (down) w->pad &= (u16)~bit;
@@ -588,6 +591,8 @@ bool hal_input_poll(hal_video_t *w, hal_input_t *in)
         w->in_len -= used;
     }
     in->keys = w->pad;
+    in->requests = w->requests;
+    w->requests = 0;
     in->count = gamepads_poll(w->pads, &in->all, in->pad, in->analog);
     if (gamepads_quit(w->pads))
         w->quit = true;
