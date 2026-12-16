@@ -1,4 +1,4 @@
 # Notes for the compatibility page (tools/compat_page.py).
 # game<TAB>status checked by hand (empty keeps the sweep's)<TAB>note in Portuguese
-Shock Wave - Operation JumpGate (USA, Europe)		Disco de expansão: pede um save do Shock Wave ou do Special Forces na NVRAM e para nessa tela, como num console com a NVRAM vazia.
-Return Fire - Maps O' Death (USA)		Disco de expansão: pede o disco do Return Fire original, e o emulador ainda não troca de disco com o jogo rodando.
+Shock Wave - Operation JumpGate (USA, Europe)		Disco de expansão: pede um save do Shock Wave ou do Special Forces na NVRAM, que o Shock Wave só grava depois de concluir uma missão. Na janela a NVRAM é a mesma para todos os jogos.
+Return Fire - Maps O' Death (USA)		Disco de expansão: pede o disco do Return Fire original. Com os dois discos em --disc, F2 abre a bandeja e F2 de novo põe o próximo; o console reinicia e carrega o Return Fire, como no aparelho.
