@@ -100,8 +100,16 @@ void vdlp_line(tdo_t *t, int line)
     if (line < FIRST_ENTRY_LINE)
         return;
     bool clut_dma = (t->madam.mctl & 0x2000) != 0;
-    if (clut_dma && !v->done && (line == FIRST_ENTRY_LINE || (v->lines_left <= 0 && (v->dmactl & 0x1FF))))
-        take_entry(t);
+    if (clut_dma && !v->done && (line == FIRST_ENTRY_LINE || v->lines_left <= 0)) {
+        /* an entry of no lines only loads its settings, and the next one
+         * is taken on the same line; a list that loops on such entries
+         * stops after a few */
+        for (int n = 0; n < 32 && !v->done; n++) {
+            take_entry(t);
+            if (v->lines_left > 0)
+                break;
+        }
+    }
 
     int width = line_widths[(v->dmactl >> 23) & 7];
     int row = line - FIRST_LINE;
