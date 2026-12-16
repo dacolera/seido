@@ -141,6 +141,29 @@ void tdo_memory_config(tdo_t *t, u32 bits)
     build_map(t);
 }
 
+void tdo_hard_reset(tdo_t *t)
+{
+    if (t->verbose)
+        hal_log("tdo: reset by the watchdog (pc %08X)", (unsigned)t->cpu.r[15]);
+    u64 frame = t->frame;
+    int line = t->line;
+    u64 unmapped = t->unmapped_count;
+    t->rom_at_zero = true;
+    madam_reset(&t->madam);
+    clio_reset(&t->clio);
+    dsp_reset(&t->dsp);
+    cel_reset(&t->cel);
+    matrix_reset(&t->matrix);
+    cdrom_reset(&t->cd, t->cd.disc != NULL);
+    t->frame = frame;
+    t->line = line;
+    t->unmapped_count = unmapped;
+    t->reset_pending = false;
+    tdo_memory_config(t, 0x29);
+    t->cpu.bus = (arm_bus_t){ .ctx = t, .read = bus_read, .write = bus_write, .map = t->map, .wmap = t->wmap };
+    arm_reset(&t->cpu);
+}
+
 void tdo_reset(tdo_t *t)
 {
     memset(t->dram, 0, TDO_DRAM_SIZE);
@@ -183,6 +206,16 @@ void tdo_insert_disc(tdo_t *t, disc_t *d)
         disc_close(t->cd.disc);
     t->cd.disc = d;
     cdrom_reset(&t->cd, d != NULL);
+}
+
+void tdo_change_disc(tdo_t *t, disc_t *d)
+{
+    tdo_insert_disc(t, d);
+    /* the drive tells the host its media changed, with or without a disc:
+     * Clio's DIPIR latch takes it from there */
+    t->cd.media_access = true;
+    if (t->verbose)
+        hal_log("cd: %s", d ? "disc changed" : "tray open, no disc");
 }
 
 /* with --verbose, every address not emulated is logged the first time and
@@ -387,6 +420,8 @@ void tdo_run_frame(tdo_t *t)
             if (watch) watch_check(t, WATCH_CPU_SIDE);
             clio_tick(t, done);
             slice -= done;
+            if (t->reset_pending)
+                tdo_hard_reset(t);
             if (hit) {
                 t->brk.paused = true;
                 t->brk.slice = slice;

@@ -23,7 +23,9 @@ static void usage(void)
         "                                     and print its answer (exit 2 on an anomaly)\n"
         "\n"
         "options:\n"
-        "  --disc FILE  disc image to put in the drive (CHD, CUE/BIN or ISO)\n"
+        "  --disc FILE  disc image to put in the drive (CHD, CUE/BIN or ISO); given more\n"
+        "               than once, F2 in the window opens the tray and F2 again\n"
+        "               closes it on the next one\n"
         "  --frames N   run until video frame N (default 600 without a window)\n"
         "  --window     open a window and play (Esc quits)\n"
         "               arrows, Enter = P, Z X C = A B C, A or Backspace = X, Q W = L R\n"
@@ -49,7 +51,7 @@ static void usage(void)
         "               poke ADDR VALUE [SIZE], save [FILE], load [FILE], speed real|max,\n"
         "               watch ADDR [LEN] (a step stops when that memory changes and\n"
         "               says who changed it), hits, regs, break ADDR|off (a step stops\n"
-        "               before the ARM runs ADDR),\n"
+        "               before the ARM runs ADDR), eject, disc FILE (change discs),\n"
         "               status, quit\n",
         stderr);
 }
@@ -192,6 +194,8 @@ int main(int argc, char **argv)
     int stall_exit = 0, volume = 100, latency = SOUND_LATENCY_MS;
     struct { u64 frame; u16 pad; } script[64];
     int nscript = 0, script_pos = 0;
+    const char *discs[16];
+    int ndiscs = 0;
 
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--send") && i + 1 < argc)
@@ -202,7 +206,13 @@ int main(int argc, char **argv)
             return do_disc_info(argv[i + 1], i + 2 < argc && !strcmp(argv[i + 2], "--verify"));
         else if (!strcmp(argv[i], "--control") && i + 1 < argc) control_dir = argv[++i];
         else if (!strcmp(argv[i], "--bios") && i + 1 < argc) bios = argv[++i];
-        else if (!strcmp(argv[i], "--disc") && i + 1 < argc) disc = argv[++i];
+        else if (!strcmp(argv[i], "--disc") && i + 1 < argc) {
+            if (ndiscs < 16)
+                discs[ndiscs++] = argv[i + 1];
+            if (!disc)
+                disc = argv[i + 1];
+            i++;
+        }
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) frames = strtoull(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "--ppm") && i + 1 < argc) ppm = argv[++i];
         else if (!strcmp(argv[i], "--png") && i + 1 < argc) png = argv[++i];
@@ -241,6 +251,7 @@ int main(int argc, char **argv)
     t->trace = trace;
 
     char label[40] = "";
+    int disc_pos = 0;
     if (disc) {
         disc_t *d = disc_open(disc, err, sizeof err);
         if (!d) { fprintf(stderr, "%s: %s\n", disc, err); return 1; }
@@ -370,6 +381,22 @@ int main(int argc, char **argv)
             hal_video_present(win, t->out, TDO_MAX_W, t->out_w, t->out_h);
             if (!hal_input_poll(win, &in))
                 break;
+            if ((in.requests & HAL_REQ_DISC) && ndiscs > 0) {
+                /* F2: the tray opens; F2 again closes it on the next disc */
+                if (t->cd.disc) {
+                    tdo_change_disc(t, NULL);
+                    fprintf(stderr, "disc: tray open (F2 puts in the next disc)\n");
+                } else {
+                    disc_pos = (disc_pos + 1) % ndiscs;
+                    disc_t *d = disc_open(discs[disc_pos], err, sizeof err);
+                    if (d) {
+                        tdo_change_disc(t, d);
+                        fprintf(stderr, "disc: %s\n", discs[disc_pos]);
+                    } else {
+                        fprintf(stderr, "disc: %s: %s\n", discs[disc_pos], err);
+                    }
+                }
+            }
         }
         u16 keys = (u16)(in.keys & in.all & script_pad);
         if (autoplay) {

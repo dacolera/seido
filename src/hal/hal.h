@@ -115,6 +115,9 @@ int64_t hal_video_wait_frame(hal_video_t *v, long frame_ns);
 #define PAD_X     0x0040   /* stop */
 #define PAD_L     0x0008
 
+/* what the user asked of the emulator itself, apart from the console */
+#define HAL_REQ_DISC 0x0001   /* open the tray and put in the next disc (F2) */
+
 typedef struct hal_input {
     uint16_t keys;          /* the keyboard */
     uint16_t all;           /* every controller together */
@@ -122,6 +125,7 @@ typedef struct hal_input {
     uint16_t pad[2];        /* the first two controllers apart */
     uint8_t  analog[2][4];  /* and their stick X, Y (128 centred) and R, L
                              * triggers (0 at rest) */
+    uint32_t requests;      /* HAL_REQ_* asked for since the last poll */
 } hal_input_t;
 
 /* Handles pending events, fills in the input and returns false once the
