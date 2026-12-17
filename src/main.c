@@ -180,6 +180,21 @@ static u32 picture_hash(const tdo_t *t)
     return h;
 }
 
+/* For play: the disc image goes into memory before the console runs on,
+ * so that a seek of the drive never holds up a frame. */
+static void preload_disc(disc_t *d)
+{
+    if (!d)
+        return;
+    struct timespec a, b;
+    timespec_get(&a, TIME_UTC);
+    s64 n = disc_preload(d);
+    timespec_get(&b, TIME_UTC);
+    if (n > 0)
+        fprintf(stderr, "disc: %lld MB read into memory in %.1f s\n", (long long)(n >> 20),
+                (double)(b.tv_sec - a.tv_sec) + (double)(b.tv_nsec - a.tv_nsec) / 1e9);
+}
+
 int main(int argc, char **argv)
 {
     if (!hal_platform_init()) {
@@ -300,6 +315,7 @@ int main(int argc, char **argv)
             fprintf(stderr, "cannot open a window: %s\n", err);
             return 1;
         }
+        preload_disc(t->cd.disc);
     }
     if (!frames)
         frames = (win || control_dir) ? UINT64_MAX : 600;
@@ -391,6 +407,7 @@ int main(int argc, char **argv)
                     disc_pos = (disc_pos + 1) % ndiscs;
                     disc_t *d = disc_open(discs[disc_pos], err, sizeof err);
                     if (d) {
+                        preload_disc(d);
                         tdo_change_disc(t, d);
                         fprintf(stderr, "disc: %s\n", discs[disc_pos]);
                     } else {
